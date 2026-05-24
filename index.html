@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7c3aed" />
+  <title>Brújula de Comidas</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero__content">
+        <span class="eyebrow">Alek & Cata</span>
+        <h1>Brújula de Comidas</h1>
+        <p>Para saber si están comiendo balanceado, recordar antojitos y dejar de sufrir con el clásico “no sé qué comer”.</p>
+      </div>
+      <div class="hero__orb" aria-hidden="true">🍜</div>
+    </header>
+
+    <section class="dashboard" aria-label="Resumen principal">
+      <article class="metric-card accent">
+        <span>Balance semanal</span>
+        <strong id="weekScore">0%</strong>
+        <small id="weekScoreText">Sin registros todavía</small>
+      </article>
+      <article class="metric-card">
+        <span>Comidas esta semana</span>
+        <strong id="weekTotal">0</strong>
+        <small id="weekTotalText">Registra algo y esto despierta</small>
+      </article>
+      <article class="metric-card">
+        <span>Antojitos recientes</span>
+        <strong id="cravingCount">0</strong>
+        <small id="cravingText">La humanidad bajo control</small>
+      </article>
+      <article class="metric-card">
+        <span>Última hamburguesa</span>
+        <strong id="burgerDays">—</strong>
+        <small id="burgerText">Sin datos</small>
+      </article>
+    </section>
+
+    <nav class="tabs" aria-label="Navegación de la app">
+      <button class="tab is-active" data-view="registro">➕ Registrar</button>
+      <button class="tab" data-view="decidir">🎲 Decidir</button>
+      <button class="tab" data-view="historial">📅 Historial</button>
+      <button class="tab" data-view="antojos">✨ Antojos</button>
+      <button class="tab" data-view="datos">⚙️ Datos</button>
+    </nav>
+
+    <main>
+      <section class="view is-visible" id="view-registro">
+        <div class="grid two-columns">
+          <article class="card form-card">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">Nuevo registro</span>
+                <h2>¿Qué comieron?</h2>
+              </div>
+              <button class="ghost-button small" id="fillTodayBtn" type="button">Hoy</button>
+            </div>
+
+            <form id="mealForm">
+              <div class="form-row two">
+                <label>Fecha
+                  <input type="date" id="date" required />
+                </label>
+                <label>Momento
+                  <select id="slot">
+                    <option>Desayuno</option>
+                    <option>Almuerzo</option>
+                    <option>Cena</option>
+                    <option>Snack</option>
+                    <option>Salida</option>
+                    <option>Antojo</option>
+                  </select>
+                </label>
+              </div>
+
+              <label>Nombre o descripción
+                <input type="text" id="title" placeholder="Ej: Hamburguesa, bowl de pollo, pasta, helado..." autocomplete="off" required />
+              </label>
+
+              <div class="quick-picks" id="quickPicks" aria-label="Comidas rápidas sugeridas"></div>
+
+              <div class="form-row two">
+                <label>¿Quién?
+                  <select id="person">
+                    <option>Ambos</option>
+                    <option>Alek</option>
+                    <option>Cata</option>
+                  </select>
+                </label>
+                <label>Origen
+                  <select id="source">
+                    <option>Casa</option>
+                    <option>Domicilio</option>
+                    <option>Restaurante</option>
+                    <option>Calle</option>
+                    <option>Musicala</option>
+                    <option>Otro</option>
+                  </select>
+                </label>
+              </div>
+
+              <label>Tipo de comida
+                <select id="category">
+                  <option value="saludable">🥦 Saludable</option>
+                  <option value="balanceada">🍛 Balanceada</option>
+                  <option value="antojo">🍔 Antojito</option>
+                  <option value="pesada">🍟 Pesada / ultra procesada</option>
+                  <option value="bebida">🥤 Bebida</option>
+                  <option value="postre">🍰 Postre</option>
+                </select>
+              </label>
+
+              <fieldset class="field-group">
+                <legend>Grupos y señales</legend>
+                <div class="chip-grid" id="tagGrid"></div>
+              </fieldset>
+
+              <div class="form-row two">
+                <label>Motivo
+                  <select id="reason">
+                    <option>Hambre real</option>
+                    <option>Antojo</option>
+                    <option>Rapidez</option>
+                    <option>Plan de pareja</option>
+                    <option>Celebración</option>
+                    <option>Estrés o cansancio</option>
+                    <option>Rutina</option>
+                  </select>
+                </label>
+                <label>Cómo cayó
+                  <select id="feeling">
+                    <option>Bien</option>
+                    <option>Normal</option>
+                    <option>Pesado</option>
+                    <option>Me dio sueño</option>
+                    <option>Me dio energía</option>
+                    <option>No repetir pronto</option>
+                  </select>
+                </label>
+              </div>
+
+              <label>Notas opcionales
+                <textarea id="notes" rows="3" placeholder="Ej: estaba rico, pero quedamos pesados; repetir en 15 días; buena opción para domicilio..."></textarea>
+              </label>
+
+              <input type="hidden" id="editingId" />
+
+              <div class="form-actions">
+                <button class="primary-button" type="submit" id="saveBtn">Guardar comida</button>
+                <button class="ghost-button" type="button" id="cancelEditBtn" hidden>Cancelar edición</button>
+              </div>
+            </form>
+          </article>
+
+          <aside class="card insight-card">
+            <div class="section-heading compact">
+              <div>
+                <span class="eyebrow">Lectura rápida</span>
+                <h2>Estado de la semana</h2>
+              </div>
+            </div>
+            <div class="progress-block">
+              <div class="progress-ring" id="scoreRing"><span id="scoreRingText">0%</span></div>
+              <p id="balanceAdvice">Apenas empiecen a registrar, esto deja de mirar al vacío.</p>
+            </div>
+            <div class="mini-list" id="weeklyBreakdown"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-decidir">
+        <div class="grid two-columns">
+          <article class="card decision-card">
+            <span class="eyebrow">Modo indecisión</span>
+            <h2>No sabemos qué comer</h2>
+            <p class="muted">La app revisa historial, antojitos y frecuencia. Básicamente hace lo que el cerebro humano se niega a hacer cuando tiene hambre.</p>
+
+            <label>¿Qué mood tienen hoy?
+              <select id="decisionMode">
+                <option value="balance">Algo balanceado</option>
+                <option value="healthy">Algo más saludable</option>
+                <option value="craving">Antojito permitido</option>
+                <option value="rare">Algo que hace rato no comemos</option>
+                <option value="surprise">Sorpresa razonable</option>
+              </select>
+            </label>
+
+            <div class="form-row two">
+              <label>Máximo nivel de pesadez
+                <select id="decisionWeight">
+                  <option value="all">Lo que salga</option>
+                  <option value="light">Ligero</option>
+                  <option value="medium">Medio</option>
+                  <option value="heavy">Hoy sí, antojo serio</option>
+                </select>
+              </label>
+              <label>¿Para quién?
+                <select id="decisionPerson">
+                  <option>Ambos</option>
+                  <option>Alek</option>
+                  <option>Cata</option>
+                </select>
+              </label>
+            </div>
+
+            <button class="primary-button" type="button" id="suggestBtn">Sugerir comida</button>
+          </article>
+
+          <article class="card suggestions-card">
+            <div class="section-heading compact">
+              <div>
+                <span class="eyebrow">Resultado</span>
+                <h2>Sugerencias</h2>
+              </div>
+            </div>
+            <div id="suggestionBox" class="suggestion-box empty-state">
+              <strong>Presiona “Sugerir comida”.</strong>
+              <span>Y que el destino culinario finja que tiene método.</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-historial">
+        <article class="card">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Memoria alimenticia</span>
+              <h2>Historial</h2>
+            </div>
+            <button class="ghost-button small" id="clearFiltersBtn" type="button">Limpiar filtros</button>
+          </div>
+
+          <div class="filters">
+            <input type="search" id="searchInput" placeholder="Buscar hamburguesa, pizza, ensalada..." />
+            <select id="filterCategory">
+              <option value="all">Todos los tipos</option>
+              <option value="saludable">Saludable</option>
+              <option value="balanceada">Balanceada</option>
+              <option value="antojo">Antojito</option>
+              <option value="pesada">Pesada</option>
+              <option value="bebida">Bebida</option>
+              <option value="postre">Postre</option>
+            </select>
+            <select id="filterPerson">
+              <option value="all">Todos</option>
+              <option>Alek</option>
+              <option>Cata</option>
+              <option>Ambos</option>
+            </select>
+          </div>
+
+          <div id="historyList" class="history-list"></div>
+        </article>
+      </section>
+
+      <section class="view" id="view-antojos">
+        <div class="grid two-columns">
+          <article class="card">
+            <span class="eyebrow">Wishlist comestible</span>
+            <h2>Antojitos pendientes</h2>
+            <form id="cravingForm" class="compact-form">
+              <label>Antojo
+                <input type="text" id="cravingName" placeholder="Ej: Hamburguesa de tal sitio" required />
+              </label>
+              <div class="form-row two">
+                <label>Prioridad
+                  <select id="cravingPriority">
+                    <option value="suave">Suave</option>
+                    <option value="media">Media</option>
+                    <option value="alta">Alta</option>
+                  </select>
+                </label>
+                <label>Repetir cada
+                  <select id="cravingCadence">
+                    <option value="7">7 días</option>
+                    <option value="15" selected>15 días</option>
+                    <option value="30">30 días</option>
+                    <option value="45">45 días</option>
+                  </select>
+                </label>
+              </div>
+              <button class="primary-button" type="submit">Guardar antojo</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="section-heading compact">
+              <div>
+                <span class="eyebrow">Control del caos</span>
+                <h2>Lista de antojos</h2>
+              </div>
+            </div>
+            <div id="cravingsList" class="cravings-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-datos">
+        <div class="grid two-columns">
+          <article class="card">
+            <span class="eyebrow">Respaldo</span>
+            <h2>Exportar / importar</h2>
+            <p class="muted">Los datos se guardan en este navegador con localStorage. No hay nube todavía, porque no todo en la vida tiene que convertirse en infraestructura empresarial un domingo.</p>
+            <div class="data-actions">
+              <button class="primary-button" type="button" id="exportBtn">Exportar JSON</button>
+              <label class="file-button">Importar JSON
+                <input type="file" id="importInput" accept="application/json" />
+              </label>
+              <button class="danger-button" type="button" id="resetBtn">Borrar todo</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <span class="eyebrow">Ideas futuras</span>
+            <h2>Firebase ready</h2>
+            <p class="muted">La app quedó modular para que después se pueda migrar a Firebase: colecciones de comidas, antojos, usuarios y estadísticas. Por ahora es local y portable.</p>
+            <ul class="idea-list">
+              <li>Sincronizar entre celulares de Alek y Cata.</li>
+              <li>Login con Google.</li>
+              <li>Historial compartido por pareja.</li>
+              <li>Recordatorios tipo “hace 20 días no comen sushi”.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

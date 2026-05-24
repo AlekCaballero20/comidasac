@@ -1,0 +1,10 @@
+{
+  "name": "Brújula de Comidas",
+  "short_name": "Comidas",
+  "description": "Seguimiento de comidas, balance semanal, antojitos e ideas para decidir qué comer.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fbf7ff",
+  "theme_color": "#7c3aed",
+  "lang": "es-CO"
+}
